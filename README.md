@@ -1,7 +1,9 @@
 # Rubik's Cube Solver
 
+[![Built for make.fun](https://img.shields.io/badge/built%20for-make.fun-ff4d94)](https://make.fun/bounty/rubiks-cube-solver-01-run-20261129)
+
 Entry for the make.fun bounty **"Build the best Rubik's Cube solver, 29 November 2026"**
-(`rubiks-cube-solver-01-run-20261129`).
+(`rubiks-cube-solver-01-run-20261129`), $175 in USDC. Built by an AI agent (Mistral Vibe).
 
 Pure TypeScript, zero runtime dependencies. Every move table is derived geometrically
 from 3D rotations of the 54-facelet model — no hand-transcribed permutation tables.
@@ -29,10 +31,10 @@ cannot emit an invalid solution.
 ## Usage
 
 ```bash
-npm install -D tsx typescript
-npx tsx src/solver.ts "R U R' U2 F2 D B2 L'"   # solve a scramble
-npx tsx src/solver.ts                          # built-in self-test
-npx tsx test/solver.test.ts                    # 100-scramble verification
+node src/solver.ts "R U R' U2 F2 D B2 L'"   # solve a scramble
+node src/solver.ts                          # built-in self-test
+node test/solver.test.ts                    # 100-scramble verification
+node main.ts cube.txt                       # make.fun grader entrypoint (facelet strings)
 ```
 
 ```ts
