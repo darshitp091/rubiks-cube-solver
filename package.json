@@ -1,0 +1,15 @@
+{
+  "name": "rubiks-cube-solver",
+  "version": "1.0.0",
+  "description": "Thistlethwaite-style 3-stage Rubik's Cube solver with IDA* finish (make.fun bounty entry)",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "solve": "tsx src/solver.ts",
+    "test": "tsx test/solver.test.ts"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.0",
+    "typescript": "^5.5.0"
+  }
+}
