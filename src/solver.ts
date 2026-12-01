@@ -418,9 +418,40 @@ function idaFinal(ci0: number, ei0: number): number[] {
   throw new Error('no solution');
 }
 
-export function solve(scramble: number[]): number[] {
-  let s = SOLVED.slice();
-  for (const m of scramble) s = applyMove(s, m);
+// Facelet letters (Kociemba order: faces U, R, F, D, L, B) -> color indices
+const FACELET_COLOR: Record<string, number> = { U: 2, R: 0, F: 4, D: 3, L: 1, B: 5 };
+
+export function faceletsToState(str: string): Uint8Array {
+  if (str.length !== 54) throw new Error('facelet string must be 54 chars');
+  const s = new Uint8Array(54);
+  for (let i = 0; i < 54; i++) {
+    const c = FACELET_COLOR[str[i]];
+    if (c === undefined) throw new Error('bad facelet letter: ' + str[i]);
+    s[i] = c;
+  }
+  return s;
+}
+
+// Merge/erase adjacent moves on the same face (never lengthens a solution)
+function simplify(seq: number[]): number[] {
+  const out = seq.slice();
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (let i = 0; i < out.length - 1; i++) {
+      if (Math.floor(out[i] / 3) !== Math.floor(out[i + 1] / 3)) continue;
+      const q = (TURN_OF[out[i] % 3] + TURN_OF[out[i + 1] % 3]) & 3;
+      const merged = q === 0 ? [] : [Math.floor(out[i] / 3) * 3 + TURN_OF.indexOf(q)];
+      out.splice(i, 2, ...merged);
+      changed = true;
+      i--;
+    }
+  }
+  return out;
+}
+
+export function solveCubie(s0: Uint8Array): number[] {
+  let s = s0.slice();
   const p1 = walk(s, ALL18, coord1, table1);
   for (const m of p1) s = applyMove(s, m);
   const p2 = walk(s, P2, coord2, table2);
@@ -432,7 +463,14 @@ export function solve(scramble: number[]): number[] {
   const p3 = idaFinal(ci0, ei8 * 24 + eiE);
   for (const m of p3) s = applyMove(s, m);
   for (let i = 0; i < 54; i++) if (s[i] !== SOLVED[i]) throw new Error('internal error: not solved');
-  return [...p1, ...p2, ...p3];
+  return simplify([...p1, ...p2, ...p3]);
+}
+
+export function solve(scramble: number[]): number[] {
+  const s = SOLVED.slice();
+  let t = s.slice();
+  for (const m of scramble) t = applyMove(t, m);
+  return solveCubie(t);
 }
 
 // ---------------------------- string helpers --------------------------------
